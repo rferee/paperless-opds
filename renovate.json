@@ -1,0 +1,26 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Dependency MRs for Clawdius's maintenance department, which merges them once CI passes; majors go to rferee. Run by the weekly pipeline schedule (SCHEDULE_JOB=renovate).",
+  "extends": ["config:recommended", ":disableDependencyDashboard"],
+  "labels": ["renovate", "dependencies"],
+  "branchPrefix": "renovate/",
+  "commitMessagePrefix": "chore(deps):",
+  "enabledManagers": ["pip_requirements", "dockerfile", "gitlabci"],
+  "rangeStrategy": "pin",
+  "automerge": false,
+  "prConcurrentLimit": 5,
+  "packageRules": [
+    {
+      "description": "Python packages: patch, minor and pins in one MR",
+      "matchManagers": ["pip_requirements"],
+      "matchUpdateTypes": ["patch", "minor", "pin"],
+      "groupName": "python dependencies"
+    },
+    {
+      "description": "Images (Dockerfile base, CI): patch, minor and pins in one MR",
+      "matchDatasources": ["docker"],
+      "matchUpdateTypes": ["patch", "minor", "pin"],
+      "groupName": "images"
+    }
+  ]
+}

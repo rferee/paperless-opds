@@ -20,6 +20,8 @@ build-docker-image:
     - docker push $CI_REGISTRY_IMAGE:latest
     - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
   rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
     - if: $CI_COMMIT_BRANCH == "master"
       changes:
         - .gitlab-ci.yml
@@ -40,9 +42,29 @@ container_scanning:
     CS_ANALYZER_IMAGE: "registry.gitlab.com/security-products/container-scanning/grype:5"
     SECURE_LOG_LEVEL: "debug"
   rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
     - if: $CI_COMMIT_BRANCH == "master"
       changes:
         - .gitlab-ci.yml
         - Dockerfile
         - requirements.txt
         - app/**/*
+
+# Renovate: the weekly pipeline schedule (SCHEDULE_JOB=renovate) opens dependency MRs (renovate.json); scheduled
+# pipelines don't build or deploy the image. RENOVATE_TOKEN: project access token "renovate" (Developer, api,
+# write_repository), a protected and masked CI variable.
+renovate:
+  stage: test
+  image: ghcr.io/renovatebot/renovate:45.17.1@sha256:036709d766e66f91e64e20dceea946bcdfc80db3236c19efadaa3ff4cfb40194
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_JOB == "renovate" && $RENOVATE_TOKEN
+  variables:
+    RENOVATE_PLATFORM: gitlab
+    RENOVATE_ENDPOINT: ${CI_API_V4_URL}
+    RENOVATE_REPOSITORIES: ${CI_PROJECT_PATH}
+    RENOVATE_ONBOARDING: "false"
+    RENOVATE_REQUIRE_CONFIG: required
+    LOG_LEVEL: info
+  script:
+    - renovate
