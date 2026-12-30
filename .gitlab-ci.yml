@@ -13,7 +13,7 @@ include:
 
 build-docker-image:
   stage: build
-  image: docker.io/docker:20-git
+  image: docker.io/docker:29-cli
   script:
     - echo "$CI_REGISTRY_PASSWORD" | docker login -u "$CI_REGISTRY_USER" --password-stdin "$CI_REGISTRY"
     - docker build --pull -t $CI_REGISTRY_IMAGE:latest -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA .
